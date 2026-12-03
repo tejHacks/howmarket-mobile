@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Alert, Text } from 'react-native';
 
 import { Body, Button, Field, Label, Pill, Row, Screen } from '@/components/ui';
 import { DAILY_REPORT_LIMIT } from '@/lib/consensus';
@@ -13,8 +13,11 @@ export default function AddPrice() {
   const c = usePalette();
   const params = useLocalSearchParams<{ item?: string }>();
   const hm = useHowMarket();
-  const [itemId, setItemId] = useState(params.item ?? hm.items[0]?.id);
-  const [marketId, setMarketId] = useState(hm.areaMarkets[0]?.id);
+  const [chosenItem, setItemId] = useState(params.item);
+  const [chosenMarket, setMarketId] = useState<string>();
+  // Defaults are derived, not frozen at first render, so they still appear if the area loads after this screen opens.
+  const itemId = chosenItem ?? hm.items[0]?.id;
+  const marketId = chosenMarket ?? hm.areaMarkets[0]?.id;
   const [price, setPrice] = useState('');
   const [message, setMessage] = useState<string | null>(null);
 
@@ -24,12 +27,25 @@ export default function AddPrice() {
   // Gentle sanity check before submitting — not a block, just a nudge.
   const farOff = current && value > 0 && (value > current.price * 2 || value < current.price / 2);
 
-  const submit = async () => {
+  const send = async () => {
     if (!itemId || !marketId) return;
     setMessage(null);
     const res = await hm.addReport(itemId, marketId, value);
     if (res === 'limit') return setMessage(`You've reached today's limit of ${DAILY_REPORT_LIMIT} reports. Thank you!`);
     if (res === 'ok') router.back();
+  };
+
+  // The hint under the field is easy to miss with the keyboard up, so a far-off price asks once more.
+  const submit = () => {
+    if (!farOff || !current) return void send();
+    Alert.alert(
+      'Double-check this price',
+      `${naira(value)} for ${item?.unit ?? 'this item'}? Others reported about ${naira(current.price)} here.`,
+      [
+        { text: 'Change it', style: 'cancel' },
+        { text: 'Submit anyway', onPress: () => void send() },
+      ],
+    );
   };
 
   return (

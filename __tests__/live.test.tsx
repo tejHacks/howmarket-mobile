@@ -6,14 +6,17 @@ import { resetStoredStateCache } from '@/lib/storage';
 import { resetTokenCache } from '@/lib/token';
 
 const APP = './src/app';
+// One timestamp for both reports: separate new Date() calls can land 1 ms apart, which makes
+// the newer report weigh slightly more and flips the weighted median.
+const NOW = new Date().toISOString();
 const me = { id: 'a1b2c3d4e5f6a7b8', name: 'Tolu', email: 'tolu@example.com', area: 'Ibadan', trust: 1, reportsToday: 0, dailyLimit: 20 };
 const snapshot = {
   area: 'Ibadan',
   markets: [{ id: 'bodija', name: 'Bodija Market', area: 'Ibadan' }],
   items: [{ id: 'rice-50kg', name: 'Rice', unit: '50kg bag', emoji: '🍚' }],
   reports: [
-    { id: '1', itemId: 'rice-50kg', marketId: 'bodija', userId: 'other1', price: 81000, createdAt: new Date().toISOString(), confirms: 0, flags: 0 },
-    { id: '2', itemId: 'rice-50kg', marketId: 'bodija', userId: 'other2', price: 83000, createdAt: new Date().toISOString(), confirms: 0, flags: 0 },
+    { id: '1', itemId: 'rice-50kg', marketId: 'bodija', userId: 'other1', price: 81000, createdAt: NOW, confirms: 0, flags: 0 },
+    { id: '2', itemId: 'rice-50kg', marketId: 'bodija', userId: 'other2', price: 83000, createdAt: NOW, confirms: 0, flags: 0 },
   ],
   trust: { other1: 1, other2: 1 },
   myVotes: {},

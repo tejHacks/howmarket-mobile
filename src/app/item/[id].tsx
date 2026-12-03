@@ -62,6 +62,7 @@ export default function ItemScreen() {
                   <Text style={{ color: outlier ? c.subtle : c.text, textDecorationLine: outlier ? 'line-through' : 'none', flex: 1 }}>
                     {naira(r.price)} · {ago(r.createdAt)}
                     {r.confirms ? ` · ✓${r.confirms}` : ''}
+                    {r.flags ? ` · 🚩${r.flags}` : ''}
                   </Text>
                   {r.userId !== hm.profile?.id ? (
                     <>
